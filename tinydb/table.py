@@ -433,6 +433,12 @@ class Table:
 
     def _coerce_doc_id(self, doc_id: Any) -> Optional[Any]:
         """Return a document ID, or ``None`` if ``doc_id`` cannot be coerced."""
+        # ``bool`` is a subclass of ``int`` and ``float`` values would be
+        # truncated by ``int(...)``. Both are ambiguous document IDs, so they
+        # must be rejected before the fast path below can accept them.
+        if isinstance(doc_id, (bool, float)):
+            return None
+
         if isinstance(doc_id, self.document_id_class):
             return doc_id
 
