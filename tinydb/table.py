@@ -433,6 +433,10 @@ class Table:
 
     def _coerce_doc_id(self, doc_id: Any) -> Optional[Any]:
         """Return a document ID, or ``None`` if ``doc_id`` cannot be coerced."""
+        # Reject booleans and floats: bool subclasses int and int(1.5) truncates.
+        if isinstance(doc_id, (bool, float)):
+            return None
+
         if isinstance(doc_id, self.document_id_class):
             return doc_id
 
