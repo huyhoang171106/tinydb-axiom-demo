@@ -433,6 +433,12 @@ class Table:
 
     def _coerce_doc_id(self, doc_id: Any) -> Optional[Any]:
         """Return a document ID, or ``None`` if ``doc_id`` cannot be coerced."""
+        # ``bool`` is a subclass of ``int``, and ``int(1.5)`` truncates to
+        # ``1``. Reject these explicitly so invalid IDs never silently refer
+        # to a different document.
+        if isinstance(doc_id, (bool, float)):
+            return None
+
         if isinstance(doc_id, self.document_id_class):
             return doc_id
 
